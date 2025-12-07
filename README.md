@@ -2,6 +2,8 @@
 
 This repository contains scripts for processing images with various upscaling methods (RealBasicVSR, SwinIR, SDX4) and training 3D Gaussian Splatting (3DGS) models with improved camera poses obtained from high-resolution COLMAP processing.
 
+> 📖 **Project Blog Post**: For detailed methodology, experiments, and results, see our [project blog](https://rajolu-vinay77.github.io/3DGS-Project-Blog/)
+
 ## Overview
 
 The pipeline improves 3DGS training quality by:
@@ -74,6 +76,26 @@ conda create -n nerfstudio python=3.10
 conda activate nerfstudio
 pip install nerfstudio
 ```
+
+**Getting transforms.json from images:**
+
+After installing nerfstudio, you can process images to get `transforms.json` using:
+
+```bash
+ns-process-data images --data {DATA_PATH} --output-dir {PROCESSED_DATA_DIR}
+```
+
+This command will:
+- Run COLMAP on the images in `{DATA_PATH}`
+- Generate `transforms.json` in `{PROCESSED_DATA_DIR}/transforms.json`
+- Create processed images in `{PROCESSED_DATA_DIR}/images_4/`
+
+**Example:**
+```bash
+ns-process-data images --data ./my_scene/images --output-dir ./my_scene/output_colmap
+```
+
+The generated `transforms.json` will be in nerfstudio format and can be converted to 3DGS format using `convert_transforms.py`.
 
 #### For RealBasicVSR
 
@@ -344,6 +366,7 @@ output_dir/
 
 If you use this code, please cite:
 
+- **This Project**: [Project Blog Post](https://rajolu-vinay77.github.io/3DGS-Project-Blog/) - Omkar Mayekar & Vinay Rajolu, Clemson University, CPSC 8810 Fall 2025
 - 3D Gaussian Splatting: [Paper](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/)
 - RealBasicVSR: [Paper](https://arxiv.org/abs/2111.12704)
 - SwinIR: [Paper](https://arxiv.org/abs/2108.10257)
