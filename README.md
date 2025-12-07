@@ -370,6 +370,7 @@ If you use this code, please cite:
 - 3D Gaussian Splatting: [Paper](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/)
 - RealBasicVSR: [Paper](https://arxiv.org/abs/2111.12704)
 - SwinIR: [Paper](https://arxiv.org/abs/2108.10257)
+- SDX4 (Stable Diffusion X4): [Hugging Face Model](https://huggingface.co/asoderznik/sdx4-upscaler)
 - Nerfstudio: [Repository](https://github.com/nerfstudio-project/nerfstudio)
 
 ## License
