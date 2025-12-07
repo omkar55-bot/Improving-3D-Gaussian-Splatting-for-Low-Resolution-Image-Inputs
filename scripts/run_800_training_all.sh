@@ -10,40 +10,52 @@
 # 5. Trains 3DGS with processed images and downscaled poses
 # 6. Renders test and train views with --eval flag
 # 7. Calculates metrics
+#
+# CONFIGURATION:
+# Before running, set these environment variables or edit the paths below:
+#   export GAUSSIAN_SPLATTING_DIR="/path/to/gaussian-splatting"
+#   export OUTPUT_BASE_DIR="/path/to/output"  (optional, defaults to ./output/600_dow_output)
+#
+# USAGE:
+#   1. Navigate to your scene directory: cd /path/to/your/scene
+#   2. Run the script: /path/to/scripts/run_800_training_all.sh
 
 set -e  # Exit on error
 
 # Save original directory
 ORIGINAL_DIR=$(pwd)
 
-# Configuration
+# ==============================================================================
+# CONFIGURATION
+# ==============================================================================
+# These paths can be set via environment variables or edited below.
+# For new users: Update the paths below to match your system setup.
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-GAUSSIAN_SPLATTING_DIR="/home/deepcv/3dgs/gaussian-splatting"
-CONVERT_TRANSFORMS_SCRIPT="/home/deepcv/3dgs/convert_transforms.py"
-OUTPUT_BASE_DIR="/media/deepcv/PNYRP60PSSD/MLIS_mip360/600_dow_output"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# Path to 3D Gaussian Splatting repository
+# Set via: export GAUSSIAN_SPLATTING_DIR="/path/to/gaussian-splatting"
+GAUSSIAN_SPLATTING_DIR="${GAUSSIAN_SPLATTING_DIR:-/path/to/gaussian-splatting}"
+
+# Path to convert_transforms.py (automatically detected from repo structure)
+CONVERT_TRANSFORMS_SCRIPT="${CONVERT_TRANSFORMS_SCRIPT:-$REPO_ROOT/convert_transforms.py}"
+
+# Output directory for results
+# Set via: export OUTPUT_BASE_DIR="/path/to/output"
+OUTPUT_BASE_DIR="${OUTPUT_BASE_DIR:-./output/600_dow_output}"
 
 # Determine scene name from current directory
-# The script should be run from scene directories like /home/deepcv/3dgs/nerf_llff/360_v2/bicycle/
+# The script should be run from inside a scene directory
 CURRENT_DIR="$(pwd)"
-SCENE_NAME=""
+SCENE_NAME=$(basename "$CURRENT_DIR")
 
-# Check if we're inside the nerf_llff/360_v2/ structure
-if [[ "$CURRENT_DIR" == *"/nerf_llff/360_v2/"* ]]; then
-    # Extract scene name from path like /home/deepcv/3dgs/nerf_llff/360_v2/bicycle
-    SCENE_NAME=$(echo "$CURRENT_DIR" | sed -n 's|.*/nerf_llff/360_v2/\([^/]*\)/*$|\1|p')
-    
-    if [ -z "$SCENE_NAME" ] || [ "$SCENE_NAME" = "360_v2" ]; then
-        # If extraction failed or got "360_v2", try to get the last directory component
-        SCENE_NAME=$(basename "$CURRENT_DIR")
-    fi
-else
-    # Not in nerf_llff structure, use basename
-    SCENE_NAME=$(basename "$CURRENT_DIR")
-fi
-
-if [ -z "$SCENE_NAME" ]; then
+if [ -z "$SCENE_NAME" ] || [ "$SCENE_NAME" = "." ] || [ "$SCENE_NAME" = ".." ]; then
     echo "❌ Error: Could not determine scene name from current directory"
     echo "   Please run this script from inside a scene directory"
+    echo "   Example:"
+    echo "     cd /path/to/your/scene"
+    echo "     $SCRIPT_DIR/run_800_training_all.sh"
     exit 1
 fi
 
@@ -52,11 +64,14 @@ OUTPUT_DIR="$OUTPUT_BASE_DIR/$SCENE_NAME"
 # Check for required scripts
 if [ ! -f "$GAUSSIAN_SPLATTING_DIR/train.py" ]; then
     echo "❌ Error: train.py not found at $GAUSSIAN_SPLATTING_DIR/train.py"
+    echo "   Please set GAUSSIAN_SPLATTING_DIR environment variable or update the script"
     exit 1
 fi
 
 if [ ! -f "$CONVERT_TRANSFORMS_SCRIPT" ]; then
     echo "❌ Error: convert_transforms.py not found at $CONVERT_TRANSFORMS_SCRIPT"
+    echo "   Please set CONVERT_TRANSFORMS_SCRIPT environment variable or update the script"
+    echo "   Expected location: $REPO_ROOT/convert_transforms.py"
     exit 1
 fi
 

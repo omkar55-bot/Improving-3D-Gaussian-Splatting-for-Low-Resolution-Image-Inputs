@@ -127,18 +127,23 @@ def main():
     parser.add_argument(
         '--output_dirs',
         nargs='+',
-        default=[
-            "/media/deepcv/PNYRP60PSSD/MLIS_mip360/realbasicvsr_output",
-            "/media/deepcv/PNYRP60PSSD/MLIS_mip360/sdx4_output",
-            "/media/deepcv/PNYRP60PSSD/MLIS_mip360/swinir_output",
-            "/media/deepcv/PNYRP60PSSD/MLIS_mip360/600_dow_output"
-        ],
-        help="List of output directories to process"
+        default=[],
+        help="List of output directories to process. If not provided, will look for common output directories."
     )
     args = parser.parse_args()
     
     # Strip whitespace from paths
     output_dirs = [d.strip() for d in args.output_dirs]
+    
+    # If no directories provided, use empty list (user must specify)
+    if not output_dirs:
+        print("=" * 60)
+        print("📊 Aggregating Metrics from All Scenes")
+        print("=" * 60)
+        print("\n⚠️  No output directories specified.")
+        print("   Usage: python aggregate_metrics.py --output_dirs <dir1> <dir2> ...")
+        print("   Example: python aggregate_metrics.py --output_dirs ./output/scene1 ./output/scene2")
+        return
     
     print("=" * 60)
     print("📊 Aggregating Metrics from All Scenes")

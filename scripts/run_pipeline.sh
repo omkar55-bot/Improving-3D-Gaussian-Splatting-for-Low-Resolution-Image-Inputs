@@ -10,54 +10,58 @@
 # 5. Replaces original images with processed images from COLMAP output
 # 6. Uses downscaled camera poses and processed images with 3DGS to generate output
 # 7. Renders test and train views
+#
+# CONFIGURATION:
+# Before running, set these environment variables or edit the paths below:
+#   export GAUSSIAN_SPLATTING_DIR="/path/to/gaussian-splatting"
+#   export OUTPUT_BASE_DIR="/path/to/output"  (optional, defaults to ./output/sdx4_output)
+#
+# USAGE:
+#   1. Navigate to your scene directory: cd /path/to/your/scene
+#   2. Run the script: /path/to/scripts/run_pipeline.sh
 
 set -e  # Exit on error
 
 # Save original directory
 ORIGINAL_DIR=$(pwd)
 
-# Configuration
+# ==============================================================================
+# CONFIGURATION
+# ==============================================================================
+# These paths can be set via environment variables or edited below.
+# For new users: Update the paths below to match your system setup.
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-GAUSSIAN_SPLATTING_DIR="/home/deepcv/3dgs/gaussian-splatting"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# Path to 3D Gaussian Splatting repository
+# Set via: export GAUSSIAN_SPLATTING_DIR="/path/to/gaussian-splatting"
+GAUSSIAN_SPLATTING_DIR="${GAUSSIAN_SPLATTING_DIR:-/path/to/gaussian-splatting}"
+
+# Path to convert_transforms.py (automatically detected from repo structure)
+CONVERT_TRANSFORMS_SCRIPT="${CONVERT_TRANSFORMS_SCRIPT:-$REPO_ROOT/convert_transforms.py}"
+
+# Output directory for results
+# Set via: export OUTPUT_BASE_DIR="/path/to/output"
+OUTPUT_BASE_DIR="${OUTPUT_BASE_DIR:-./output/sdx4_output}"
+
+# Local directories (relative to scene directory)
 ORIGINAL_IMAGES_DIR="images"
 UPSCALED_DIR="upscaled"
 UPSCALED_IMAGES_DIR="$UPSCALED_DIR/images"
-OUTPUT_BASE_DIR="/media/deepcv/PNYRP60PSSD/MLIS_mip360/sdx4_output"
 
 # Determine scene name from current directory
-# The script should be run from scene directories like /home/deepcv/3dgs/nerf_llff/100/fern/
+# The script should be run from inside a scene directory
 CURRENT_DIR="$(pwd)"
-SCENE_NAME=""
+SCENE_NAME=$(basename "$CURRENT_DIR")
 
-# Check if we're inside the nerf_llff/100/ structure
-if [[ "$CURRENT_DIR" == *"/nerf_llff/100/"* ]]; then
-    # Extract scene name from path like /home/deepcv/3dgs/nerf_llff/100/fern
-    # Get the part after /nerf_llff/100/ and before any trailing slash
-    SCENE_NAME=$(echo "$CURRENT_DIR" | sed -n 's|.*/nerf_llff/100/\([^/]*\)/*$|\1|p')
-    
-    if [ -z "$SCENE_NAME" ] || [ "$SCENE_NAME" = "100" ]; then
-        # If extraction failed or got "100", try to get the last directory component
-        SCENE_NAME=$(basename "$CURRENT_DIR")
-    fi
-else
-    # Not in nerf_llff structure, use basename
-    SCENE_NAME=$(basename "$CURRENT_DIR")
-fi
-
-# Validate scene name (should be one of the known scenes)
-KNOWN_SCENES="fern fortress horns orchids room trex"
-if [[ ! " $KNOWN_SCENES " =~ " $SCENE_NAME " ]]; then
-    if [ "$SCENE_NAME" = "100" ]; then
-        echo "❌ Error: Script should be run from a scene directory, not from /home/deepcv/3dgs/100/"
-        echo "   Please run from a scene directory like:"
-        echo "   cd /home/deepcv/3dgs/nerf_llff/100/fern"
-        echo "   /home/deepcv/3dgs/100/run_pipeline.sh"
-        exit 1
-    else
-        echo "⚠️  Warning: Scene name '$SCENE_NAME' not recognized"
-        echo "   Known scenes: fern, fortress, horns, orchids, room, trex"
-        echo "   Using '$SCENE_NAME' as output directory name anyway"
-    fi
+if [ -z "$SCENE_NAME" ] || [ "$SCENE_NAME" = "." ] || [ "$SCENE_NAME" = ".." ]; then
+    echo "❌ Error: Could not determine scene name from current directory"
+    echo "   Please run this script from inside a scene directory"
+    echo "   Example:"
+    echo "     cd /path/to/your/scene"
+    echo "     $SCRIPT_DIR/run_pipeline.sh"
+    exit 1
 fi
 
 OUTPUT_DIR="$OUTPUT_BASE_DIR/$SCENE_NAME"
@@ -98,10 +102,11 @@ for script in "${REQUIRED_SCRIPTS[@]}"; do
     fi
 done
 
-# Check for convert_transforms.py (should be in parent directory)
-CONVERT_TRANSFORMS_SCRIPT="/home/deepcv/3dgs/convert_transforms.py"
+# Check for convert_transforms.py
 if [ ! -f "$CONVERT_TRANSFORMS_SCRIPT" ]; then
     echo "❌ Error: convert_transforms.py not found at $CONVERT_TRANSFORMS_SCRIPT"
+    echo "   Please set CONVERT_TRANSFORMS_SCRIPT environment variable or update the script"
+    echo "   Expected location: $REPO_ROOT/convert_transforms.py"
     exit 1
 fi
 
@@ -111,6 +116,7 @@ echo "✅ All required scripts found"
 if [ ! -f "$GAUSSIAN_SPLATTING_DIR/train.py" ]; then
     echo "⚠️  Warning: train.py not found at $GAUSSIAN_SPLATTING_DIR/train.py"
     echo "   3DGS training step will be skipped"
+    echo "   To fix: Set GAUSSIAN_SPLATTING_DIR environment variable or update the script"
     SKIP_3DGS=true
 else
     SKIP_3DGS=false

@@ -265,23 +265,39 @@ python aggregate_metrics.py --output_dirs /path/to/output1 /path/to/output2
 
 ## Configuration
 
-### Modifying Output Directories
+### Quick Configuration
 
-Edit the pipeline scripts to change output directories:
+**Option 1: Environment Variables (Recommended)**
 
 ```bash
-# In run_pipeline_*.sh
-OUTPUT_BASE_DIR="/path/to/your/output"
+export GAUSSIAN_SPLATTING_DIR="/path/to/gaussian-splatting"
+export REALBASICVSR_BASE_DIR="/path/to/RealBasicVSR"  # If using
+export SWINIR_BASE_DIR="/path/to/SwinIR"  # If using
+export OUTPUT_BASE_DIR="./output"  # Optional
 ```
 
-### Modifying Paths
+**Option 2: Edit Scripts**
 
-Update these variables in the scripts:
+Edit the configuration section in each script (around line 20-30):
 
+```bash
+# In scripts/run_pipeline_*.sh
+GAUSSIAN_SPLATTING_DIR="${GAUSSIAN_SPLATTING_DIR:-/path/to/gaussian-splatting}"
+# Change the default path after the :- operator
+```
+
+### Required Paths
+
+All scripts need:
 - `GAUSSIAN_SPLATTING_DIR`: Path to 3DGS repository
-- `REALBASICVSR_BASE_DIR`: Path to RealBasicVSR (if using)
-- `SWINIR_BASE_DIR`: Path to SwinIR (if using)
-- `CONVERT_TRANSFORMS_SCRIPT`: Path to convert_transforms.py
+- `CONVERT_TRANSFORMS_SCRIPT`: Auto-detected from repo structure (no config needed)
+
+Script-specific paths:
+- `REALBASICVSR_BASE_DIR`: For RealBasicVSR pipeline
+- `SWINIR_BASE_DIR`: For SwinIR pipeline
+- `OUTPUT_BASE_DIR`: Output directory (defaults provided)
+
+See [CONFIGURATION.md](CONFIGURATION.md) for detailed configuration instructions.
 
 ## Output Structure
 
