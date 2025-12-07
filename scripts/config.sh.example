@@ -1,0 +1,28 @@
+#!/bin/bash
+# Configuration file for pipeline scripts
+# Copy this to config.sh and update paths for your system
+
+# Path to 3D Gaussian Splatting repository
+export GAUSSIAN_SPLATTING_DIR="${GAUSSIAN_SPLATTING_DIR:-/path/to/gaussian-splatting}"
+
+# Path to this repository (for convert_transforms.py)
+export REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export CONVERT_TRANSFORMS_SCRIPT="${REPO_ROOT}/convert_transforms.py"
+
+# Output base directory (where results will be saved)
+export OUTPUT_BASE_DIR="${OUTPUT_BASE_DIR:-./output}"
+
+# RealBasicVSR paths (if using)
+export REALBASICVSR_BASE_DIR="${REALBASICVSR_BASE_DIR:-/path/to/RealBasicVSR}"
+export REALBASICVSR_CONFIG="configs/realbasicvsr_x4.py"
+export REALBASICVSR_CHECKPOINT="checkpoints/RealBasicVSR_x4.pth"
+export REALBASICVSR_INFERENCE_SCRIPT="inference_realbasicvsr.py"
+
+# SwinIR paths (if using)
+export SWINIR_BASE_DIR="${SWINIR_BASE_DIR:-/path/to/SwinIR}"
+export SWINIR_SCRIPT="main_test_swinir.py"
+export SWINIR_MODEL="model_zoo/swinir/003_realSR_BSRGAN_DFOWMFC_s64w8_SwinIR-L_x4_GAN.pth"
+export SWINIR_TASK="real_sr"
+export SWINIR_SCALE="4"
+export SWINIR_LARGE_MODEL="--large_model"
+
