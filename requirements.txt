@@ -1,0 +1,17 @@
+# Core dependencies
+Pillow>=9.0.0
+numpy>=1.21.0
+
+# For COLMAP processing (via nerfstudio)
+# Install separately: pip install nerfstudio
+
+# For SDX4 upscaling
+diffusers>=0.21.0
+transformers>=4.30.0
+accelerate>=0.20.0
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Note: RealBasicVSR and SwinIR have their own requirements
+# Please refer to their respective repositories for installation
+

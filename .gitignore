@@ -1,0 +1,70 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Data and outputs
+output/
+output_*/
+*_output/
+*.ply
+*.db
+*.db-shm
+*.db-wal
+colmap_*/
+*.json.bak
+
+# Images and media
+*.jpg
+*.jpeg
+*.png
+*.JPG
+*.JPEG
+*.PNG
+*.mp4
+*.avi
+
+# Temporary files
+*.tmp
+*.log
+*.cache
+.DS_Store
+
+# Scene-specific
+images/
+upscaled/
+output_colmap/
+transforms_*.json
+cameras.json
+cfg_args
+input.ply
+point_cloud/
+
+# Backup files
+*_backup/
+*_backup.*
+
+# Checkpoints and models
+*.pth
+*.ckpt
+*.pt
+checkpoints/
+models/
+
